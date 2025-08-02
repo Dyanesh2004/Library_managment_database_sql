@@ -1,0 +1,244 @@
+CREATE TABLE Library_data
+( 
+    BookID INT, 
+    Title VARCHAR(255), 
+    Author VARCHAR(255), 
+    Publication_year INT
+);
+
+INSERT INTO Library_data (BookID, Title, Author, Publication_year) 
+VALUES (1, 'image_processing', 'Esakiraman', 2001);
+
+INSERT INTO Library_data (BookID, Title, Author, Publication_year) 
+VALUES (2, 'Quantitative_aptitude', 'RS Agarval', 2002);
+
+INSERT INTO Library_data (BookID, Title, Author, Publication_year) 
+VALUES (3, 'Fundamentals of 5G', 'Jonathan Rodiguez', 2015);
+
+INSERT INTO Library_data (BookID, Title, Author, Publication_year) 
+VALUES (4, 'Massive mimo in 5g', 'Long Zaho', 2018);
+
+INSERT INTO Library_data (BookID, Title, Author, Publication_year) 
+VALUES (5, 'fundamentals of mimo communication', 'Robert', 2019);
+
+INSERT INTO Library_data (BookID, Title, Author, Publication_year) 
+VALUES (6, '5g application requirements', 'vanithapathy', 2017);
+
+select * from Library_data
+
+Members (MemberID, Name, Address, Email, PhoneNumber)
+
+CREATE TABLE Library_members
+( 
+    MemberID INT, 
+    Name VARCHAR(255), 
+    Address VARCHAR(255), 
+	Email VARCHAR(255),
+    PhoneNumber INT
+);
+
+INSERT INTO Library_members(MemberID, Name, Address, Email, PhoneNumber) 
+VALUES (6127, 'dyanesh', 'anna_nagar-salem', 'dyaneshvaran@gmail.com', 9345777504);
+
+--altered phone_number data type as bigint
+ALTER TABLE Library_members
+ALTER COLUMN PhoneNumber BIGINT;
+
+select *from Library_members
+
+INSERT INTO Library_members(MemberID, Name, Address, Email, PhoneNumber) 
+VALUES (1, 'magesh', 'ammapet-salem', 'mageshvaran@gmail.com', 9345777505);
+
+INSERT INTO Library_members(MemberID, Name, Address, Email, PhoneNumber) 
+VALUES (2, 'monika', 'vaikapatrai-salem', 'monika@gmail.com', 9345777506);
+
+INSERT INTO Library_members(MemberID, Name, Address, Email, PhoneNumber) 
+VALUES (3, 'vijay', 'gugai-salem', 'vijay@gmail.com', 9345777507);
+
+INSERT INTO Library_members(MemberID, Name, Address, Email, PhoneNumber) 
+VALUES (4, 'ajith', 'line medu-salem', 'ajith@gmail.com', 9345777508);
+
+INSERT INTO Library_members(MemberID, Name, Address, Email, PhoneNumber) 
+VALUES (5, 'ragavan', 'erumapalayam-salem', 'ragavan@gmail.com', 9345777509);
+
+update Library_members set MemberID = 6 where MemberID = 6127;
+
+
+Loans (LoanID, BookID, MemberID, LoanDate, DueDate)
+
+create table Loans
+(	LoanID BIGINT,
+	BookID INT,
+	MemberID  INT,
+	LoanDate DATE,
+	DueDate  DATE
+	)
+
+INSERT INTO Loans(LoanID, BookID, MemberID, LoanDate, DueDate) 
+VALUES (5, 6, 8, '2019-08-23', '2019-08-30');
+
+select * from Loans
+
+INSERT INTO Loans(LoanID, BookID, MemberID, LoanDate, DueDate) 
+VALUES (1, 2, 3, '2019-08-24', '2019-09-30');
+
+INSERT INTO Loans(LoanID, BookID, MemberID, LoanDate, DueDate) 
+VALUES (1, 2, 3, '2019-08-24', '2019-09-30');
+
+INSERT INTO Loans(LoanID, BookID, MemberID, LoanDate, DueDate) 
+VALUES (2, 3, 4, '2019-08-25', '2019-09-25');
+
+INSERT INTO Loans(LoanID, BookID, MemberID, LoanDate, DueDate) 
+VALUES (5, 6, 8, '2019-08-27', '2019-09-12');
+
+INSERT INTO Loans(LoanID, BookID, MemberID, LoanDate, DueDate) 
+VALUES (11, 22, 35, '2019-08-29', '2019-09-15');
+
+delete from Loans where LoanID = 11;
+
+select distinct BookID from Library_data;
+
+select distinct BookID from Library_data where BookID = ANY(select BookID from Loans where LoanID= 5)
+
+select * from Library_data where BookID = ANY(select BookID from Loans where LoanID= 5)
+
+select * from Library_members where MemberID between '1' and '3';
+
+select * from Library_members where Name in('magesh')
+
+select name from Library_members where Name in('magesh','dyanesh')
+
+select MemberID, Name,Address,Email where exists(select * from MemberID.Name='dyanesh',MemberID.Address='anna_nagar-salem')
+
+SELECT MemberID, Name, Address, Email
+FROM Library_members
+WHERE EXISTS (
+    SELECT 1
+    FROM Library_members AS LM
+    WHERE LM.Name = 'dyanesh'
+      AND LM.Address = 'anna_nagar-salem'
+      AND LM.MemberID = Library_members.MemberID
+);
+
+SELECT MemberID, Name, Address, Email
+FROM Library_members
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Library_members AS LM
+    WHERE LM.Name = 'dyanesh'
+      AND LM.Address = 'anna_nagar-salem'
+      AND LM.MemberID = Library_members.MemberID
+);
+
+delete MemberID, Name, Address, Email
+FROM Library_members
+WHERE EXISTS (
+    SELECT 1
+    FROM Library_members AS LM
+    WHERE LM.Name = 'dyanesh'
+      AND LM.Address = 'anna_nagar-salem'
+      AND LM.MemberID = Library_members.MemberID
+);
+
+DELETE FROM Library_members
+WHERE EXISTS (
+    SELECT 1
+    FROM Library_members AS LM
+    WHERE LM.Name = 'dyanesh'
+      AND LM.Address = 'anna_nagar-salem'
+      AND LM.MemberID = Library_members.MemberID
+);
+
+update Library_members set name='monika' where exists(select * from Library_members where MemberID=2)
+
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM Library_members
+        WHERE Name = 'dyanesh'
+          AND Address = 'anna_nagar-salem'
+    )
+    THEN 'Exists'
+    ELSE 'Does Not Exist'
+END AS RecordStatus;
+
+select * from Library_data where BookID = 1;
+
+--inner join
+select Library_data.Title,Loans.LoanID
+from Library_data
+inner join Loans
+on Library_data.BookID = Loans.BookID;
+
+select Library_data.Title,Loans.LoanID
+from Library_data
+left join Loans
+on Library_data.BookID = Loans.BookID;
+
+select Library_data.Title,Loans.LoanID
+from Library_data
+right join Loans
+on Library_data.BookID = Loans.BookID;
+
+select Library_data.Title,Loans.LoanID
+from Library_data
+full join Loans
+on Library_data.BookID = Loans.BookID;
+
+select Library_data.Title,Loans.LoanID
+from Library_data
+cross join Loans;
+
+select count(Title) as title_count Library_data;
+
+SELECT COUNT(Title) AS title_count
+FROM Library_data;
+
+SELECT COUNT(distinct BookID) AS bookcount_count
+FROM Library_data;
+
+SELECT sum(distinct BookID) AS bookcount_sum
+FROM Library_data;
+
+SELECT avg(distinct BookID) AS bookcount_avg
+FROM Library_data;
+
+select max(MemberID) from Loans;
+select min(MemberID) from Loans;
+
+select BookID, Title, Author, Publication_year,
+RANK() over(order by BookID DESC) as Rank from Library_data
+
+select BookID, Title, Author, Publication_year,
+DENSE_RANK() over(order by BookID DESC) as dense_Rank from Library_data
+
+select BookID, Title, Author, Publication_year,
+NTILE(3) over(order by BookID DESC) as ntile from Library_data
+
+SELECT 
+    BookID, 
+    Title, 
+    Author, 
+    Publication_year,
+    RANK() OVER (PARTITION BY Author ORDER BY BookID DESC) AS rank,
+    DENSE_RANK() OVER (PARTITION BY Author ORDER BY BookID DESC) AS denserank,
+    ROW_NUMBER() OVER (PARTITION BY Author ORDER BY BookID DESC) AS row_number,
+    NTILE(4) OVER (PARTITION BY Author ORDER BY BookID DESC) AS ntile
+FROM Library_data;
+
+select count(BookID) as book_id from Library_data group by Title
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
